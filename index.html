@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A0E1E" />
+  <meta name="theme-color" content="#040711" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Josh's Runs" />
   <title>Josh's Runs • Power Level Tracker</title>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230A0E1E'/%3E%3Ccircle cx='96' cy='96' r='68' fill='url(%23g)' stroke='%23FFD60A' stroke-width='6'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23FFEA70'/%3E%3Cstop offset='55%25' stop-color='%23FF7B00'/%3E%3Cstop offset='100%25' stop-color='%23D62828'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ctext x='96' y='115' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='%230A0E1E'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23040711'/%3E%3Ccircle cx='96' cy='96' r='68' fill='url(%23g)' stroke='%23FFD60A' stroke-width='6'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23FFEA70'/%3E%3Cstop offset='55%25' stop-color='%23FF7B00'/%3E%3Cstop offset='100%25' stop-color='%23D62828'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ctext x='96' y='115' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='%23040711'%3EJ%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,22 +18,25 @@
 
   <style>
     :root {
-      --bg-base: #070B18;
-      --bg-glow: #1E2450;
-      --card-bg: rgba(16, 22, 46, 0.88);
-      --card-border: rgba(255, 214, 10, 0.16);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
+      /* Deeper, flatter base so cards pop cleanly as distinct islands */
+      --bg-base: #040711;
+      --card-bg: #111930;
+      --card-border: rgba(255, 255, 255, 0.13);
+      --input-bg: #080C1B;
+      --input-border: rgba(255, 255, 255, 0.14);
 
-      --dbz-orange: #FF6B00;
-      --dbz-orange-deep: #D9480F;
+      /* Strict color roles */
+      --text-main: #F8FAFC;
+      --text-muted: #8E9BB5;
+      --text-placeholder: #475569;
+
+      /* Gold = achievements ONLY (streak, PR, badges, active orb) */
       --ssj-gold: #FFD60A;
-      --ssj-amber: #FF9F1C;
+      --dbz-orange: #FF6B00;
+
+      /* Cyan = interactive controls & inputs ONLY */
       --ki-cyan: #00E5FF;
       --ki-blue: #0077FF;
-      --scouter-red: #FF3B3B;
-      --emerald: #10B981;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -42,9 +45,7 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg-base);
-      background-image:
-        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 107, 0, 0.22), rgba(0, 119, 255, 0.14) 45%, transparent 75%),
-        radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.08), transparent 40%);
+      background-image: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(255, 165, 0, 0.08), transparent 70%);
       color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100dvh;
@@ -54,54 +55,51 @@
     .app-shell {
       max-width: 430px;
       margin: 0 auto;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .header { text-align: center; padding: 4px 0 2px; }
+    /* Header */
+    .header { text-align: center; padding: 4px 0 4px; }
     .header h1 {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 42px;
+      font-size: 46px;
       font-weight: 800;
-      letter-spacing: 0.08em;
-      line-height: 0.95;
-      background: linear-gradient(180deg, #FFF3B0 0%, #FFD60A 45%, #FF6B00 100%);
+      letter-spacing: 0.09em;
+      line-height: 0.92;
+      background: linear-gradient(180deg, #FFF5C0 0%, #FFD60A 55%, #FF8C00 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 14px rgba(255, 165, 0, 0.35));
     }
     .header .subtitle {
       margin-top: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--ki-cyan);
+      color: var(--text-muted);
     }
 
+    /* Distinct Elevated Cards */
     .card {
       background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--card-border);
+      border-top-color: rgba(255, 255, 255, 0.2);
       border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      padding: 18px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       position: relative;
       overflow: hidden;
     }
 
+    /* Hero Card */
     .hero-card {
-      border-color: var(--card-border);
-      background:
-        linear-gradient(145deg, rgba(255, 107, 0, 0.11), rgba(0, 119, 255, 0.08)),
-        var(--card-bg);
-    }
-    .hero-card.ssj-active {
-      box-shadow: 0 0 24px rgba(255, 214, 10, 0.25), 0 10px 30px rgba(0,0,0,0.45);
+      background: linear-gradient(165deg, #161F3B 0%, #10172C 100%);
+      border-color: rgba(255, 214, 10, 0.24);
+      border-top-color: rgba(255, 214, 10, 0.42);
     }
     .hero-top {
       display: flex;
@@ -110,8 +108,7 @@
       gap: 12px;
     }
     .streak-label {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.12em;
       color: var(--text-muted);
@@ -125,56 +122,58 @@
     }
     .streak-number {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 58px;
+      font-size: 68px;
       font-weight: 800;
-      line-height: 0.9;
+      line-height: 0.88;
       font-variant-numeric: tabular-nums;
-      color: #FFF;
+      color: #FFFFFF;
     }
     .streak-unit {
-      font-size: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
       font-weight: 700;
       color: var(--ssj-gold);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
     .power-badge {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 214, 10, 0.14);
-      border: 1px solid rgba(255, 214, 10, 0.35);
+      background: rgba(255, 214, 10, 0.12);
+      border: 1px solid rgba(255, 214, 10, 0.32);
       color: var(--ssj-gold);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 8px;
     }
 
+    /* Toned-down Orb so streak number stays the undisputed star */
     .aura-orb {
-      width: 68px;
-      height: 68px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 34px;
-      background: radial-gradient(circle, rgba(0, 229, 255, 0.25), rgba(16, 22, 46, 0.9));
-      border: 2px solid rgba(0, 229, 255, 0.4);
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+      font-size: 26px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       flex-shrink: 0;
     }
     .aura-orb.active {
-      background: radial-gradient(circle, #FFF3B0 0%, #FFD60A 40%, #FF6B00 100%);
-      border-color: #FFF3B0;
-      box-shadow: 0 0 26px rgba(255, 214, 10, 0.65), 0 0 50px rgba(255, 107, 0, 0.45);
-      animation: ssjPulse 2s ease-in-out infinite;
+      background: radial-gradient(circle at 35% 30%, #FFE66D 0%, #FFB703 55%, #E85D04 100%);
+      border-color: rgba(255, 234, 112, 0.7);
+      box-shadow: 0 0 18px rgba(255, 183, 3, 0.38);
+      animation: ssjPulse 2.6s ease-in-out infinite;
     }
     @keyframes ssjPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(255, 214, 10, 0.6), 0 0 42px rgba(255, 107, 0, 0.35); }
-      50% { transform: scale(1.06); box-shadow: 0 0 32px rgba(255, 214, 10, 0.85), 0 0 60px rgba(255, 107, 0, 0.55); }
+      0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(255, 183, 3, 0.32); }
+      50% { transform: scale(1.04); box-shadow: 0 0 24px rgba(255, 214, 10, 0.52); }
     }
 
-    .goal-wrap { margin-top: 14px; cursor: pointer; }
+    /* Goal Bar */
+    .goal-wrap { margin-top: 16px; cursor: pointer; }
     .goal-meta {
       display: flex;
       justify-content: space-between;
@@ -184,7 +183,7 @@
     }
     .goal-meta strong { color: var(--text-main); }
     .goal-track {
-      height: 9px;
+      height: 8px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
@@ -193,25 +192,28 @@
       height: 100%;
       background: linear-gradient(90deg, var(--dbz-orange), var(--ssj-gold));
       border-radius: 999px;
-      transition: width 0.5s ease;
+      transition: width 0.45s ease;
     }
 
+    /* Compact Stat Strip (replaces noisy mini-cards) */
     .stat-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
+      gap: 0;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
     }
     .pill {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 8px 6px;
       text-align: center;
+      padding: 0 4px;
+    }
+    .pill + .pill {
+      border-left: 1px solid rgba(255, 255, 255, 0.09);
     }
     .pill .val {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #FFF;
@@ -220,27 +222,37 @@
     .pill .lbl {
       font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
+    /* Unified Section Headers (crisp white, not competing with gold) */
     .section-title {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--ssj-gold);
-      margin: 0 0 12px;
+      color: var(--text-main);
+      margin: 0 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+    .section-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--text-muted);
+    }
 
+    /* Clean Form Inputs */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
     .field label {
       font-size: 11px;
       font-weight: 600;
@@ -250,71 +262,89 @@
     }
     .field input {
       width: 100%;
-      background: rgba(7, 11, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 12px 12px;
       color: #FFF;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       outline: none;
+      color-scheme: dark;
       transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input::placeholder {
+      color: var(--text-placeholder);
+      font-weight: 500;
     }
     .field input:focus {
       border-color: var(--ki-cyan);
-      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.16);
     }
-    .field .hint { font-size: 10px; color: var(--text-muted); }
+    .field .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 14px;
+      line-height: 1.2;
+    }
 
+    /* Borderless Inline Pace Strip */
     .pace-preview {
       margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid rgba(0, 229, 255, 0.22);
+      padding: 8px 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .pace-preview .pace-val {
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 22px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      color: var(--text-placeholder);
+      transition: color 0.2s;
+    }
+    .pace-preview.ready .pace-val {
       color: var(--ki-cyan);
     }
 
-    .date-row { margin-top: 10px; display: flex; gap: 6px; align-items: center; }
+    /* Date Row (fixes dark calendar icon via color-scheme: dark) */
+    .date-row { margin-top: 12px; display: flex; gap: 6px; align-items: center; }
     .chip-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-muted);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s;
     }
     .chip-btn.active {
-      background: rgba(0, 229, 255, 0.18);
-      border-color: var(--ki-cyan);
-      color: #FFF;
+      background: rgba(0, 229, 255, 0.14);
+      border-color: rgba(0, 229, 255, 0.55);
+      color: #FFFFFF;
     }
     .date-input {
       flex: 1;
       min-width: 0;
-      background: rgba(7, 11, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
       border-radius: 10px;
-      padding: 7px 8px;
+      padding: 8px 10px;
       color: #FFF;
       font-size: 12px;
       font-weight: 600;
+      color-scheme: dark;
     }
 
+    /* Primary CTA Button */
     .cta-btn {
       width: 100%;
       margin-top: 14px;
@@ -326,21 +356,27 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #FFF;
-      background: linear-gradient(135deg, var(--ki-cyan) 0%, var(--ki-blue) 55%, #0044CC 100%);
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.4);
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #00C2FF 0%, #0066FF 100%);
+      box-shadow: 0 6px 20px rgba(0, 119, 255, 0.42);
       cursor: pointer;
       transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s;
     }
-    .cta-btn:active:not(:disabled) { transform: scale(0.97); }
-    .cta-btn:disabled { opacity: 0.4; box-shadow: none; cursor: not-allowed; }
+    .cta-btn:active:not(:disabled) { transform: scale(0.98); }
+    .cta-btn:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
 
+    /* Trend Chart */
     .chart-toggle {
       display: flex;
-      background: rgba(7, 11, 24, 0.85);
+      background: var(--input-bg);
       border-radius: 999px;
       padding: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .chart-toggle button {
       border: none;
@@ -353,7 +389,7 @@
       cursor: pointer;
       letter-spacing: 0.04em;
     }
-    .chart-toggle button.active { background: var(--dbz-orange); color: #FFF; }
+    .chart-toggle button.active { background: var(--ki-blue); color: #FFF; }
     .chart-box {
       width: 100%;
       height: 150px;
@@ -363,13 +399,14 @@
     }
     .chart-empty { font-size: 12px; color: var(--text-muted); text-align: center; }
 
+    /* History Table */
     .filter-row { display: flex; gap: 6px; margin-bottom: 10px; }
     .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
     thead th {
       position: sticky;
       top: 0;
-      background: #121833;
+      background: var(--card-bg);
       color: var(--text-muted);
       font-size: 10px;
       font-weight: 700;
@@ -377,7 +414,7 @@
       text-transform: uppercase;
       text-align: left;
       padding: 8px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       z-index: 2;
     }
     tbody td {
@@ -394,19 +431,19 @@
       white-space: nowrap;
     }
     .tier-fast {
-      background: rgba(255, 214, 10, 0.18);
+      background: rgba(255, 214, 10, 0.16);
       color: var(--ssj-gold);
-      border: 1px solid rgba(255, 214, 10, 0.45);
+      border: 1px solid rgba(255, 214, 10, 0.4);
     }
     .tier-target {
-      background: rgba(0, 229, 255, 0.16);
+      background: rgba(0, 229, 255, 0.14);
       color: var(--ki-cyan);
-      border: 1px solid rgba(0, 229, 255, 0.4);
+      border: 1px solid rgba(0, 229, 255, 0.35);
     }
     .tier-steady {
-      background: rgba(129, 140, 248, 0.16);
+      background: rgba(129, 140, 248, 0.14);
       color: #A5B4FC;
-      border: 1px solid rgba(129, 140, 248, 0.35);
+      border: 1px solid rgba(129, 140, 248, 0.3);
     }
     .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
     .icon-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; font-size: 13px; }
@@ -442,10 +479,11 @@
       cursor: pointer;
     }
 
+    /* Kamehameha & Super Saiyan Celebration Overlay */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 20, 0.9);
+      background: rgba(4, 7, 17, 0.92);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -503,7 +541,7 @@
       z-index: 2;
       max-width: 340px;
       width: 100%;
-      background: linear-gradient(160deg, rgba(16, 22, 46, 0.96), rgba(30, 20, 10, 0.95));
+      background: linear-gradient(160deg, #161F3B, #1E160B);
       border: 2px solid var(--ssj-gold);
       border-radius: 22px;
       padding: 26px 20px;
@@ -535,7 +573,7 @@
     .celebrate-msg { font-size: 15px; line-height: 1.45; color: #F8FAFC; margin: 12px 0 18px; font-weight: 500; }
     .celebrate-btn {
       background: linear-gradient(135deg, var(--ssj-gold), var(--dbz-orange));
-      color: #0A0E1E;
+      color: #040711;
       border: none;
       border-radius: 12px;
       padding: 12px 24px;
@@ -547,10 +585,11 @@
       cursor: pointer;
     }
 
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 20, 0.85);
+      background: rgba(4, 7, 17, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -561,8 +600,8 @@
     .modal-box {
       width: 100%;
       max-width: 360px;
-      background: #121833;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #141C36;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 18px;
       padding: 18px;
     }
@@ -571,7 +610,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 22px;
       letter-spacing: 0.08em;
-      color: var(--ssj-gold);
+      color: var(--text-main);
     }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     .btn-secondary {
@@ -587,7 +626,7 @@
     }
     .btn-primary {
       flex: 1;
-      background: var(--dbz-orange);
+      background: var(--ki-blue);
       border: none;
       color: #FFF;
       border-radius: 10px;
@@ -647,24 +686,24 @@
     <section class="card">
       <h2 class="section-title">
         <span>Log A Run</span>
-        <span style="font-size:11px; color:var(--text-muted); font-family:Inter,sans-serif;">Smart MMSS</span>
+        <span class="section-tag">MMSS digits</span>
       </h2>
 
       <div class="form-grid">
         <div class="field">
           <label for="distInput">Distance (mi)</label>
-          <input id="distInput" type="text" inputmode="decimal" placeholder="5.0" autocomplete="off" />
-          <span class="hint">Decimals OK (e.g. 6.2)</span>
+          <input id="distInput" type="text" inputmode="decimal" placeholder="e.g. 5.0" autocomplete="off" />
+          <span class="hint">&nbsp;</span>
         </div>
         <div class="field">
-          <label for="timeInput">Time (MMSS / HMMSS)</label>
-          <input id="timeInput" type="text" inputmode="numeric" placeholder="1230 → 12:30" autocomplete="off" />
-          <span class="hint" id="timeParsedHint">Type digits only (e.g. 4930)</span>
+          <label for="timeInput">Time (MMSS)</label>
+          <input id="timeInput" type="text" inputmode="numeric" placeholder="e.g. 4930" autocomplete="off" />
+          <span class="hint" id="timeParsedHint">&nbsp;</span>
         </div>
       </div>
 
-      <div class="pace-preview">
-        <span>Live Pace Preview</span>
+      <div class="pace-preview" id="pacePreviewWrap">
+        <span>Estimated Pace</span>
         <span class="pace-val" id="pacePreview">--:-- /mi</span>
       </div>
 
@@ -680,7 +719,7 @@
     </section>
 
     <section class="card">
-      <div class="section-title" style="margin-bottom:8px;">
+      <div class="section-title" style="margin-bottom:10px;">
         <span>Power Trend</span>
         <div class="chart-toggle">
           <button type="button" id="chartPaceBtn" class="active">Pace</button>
@@ -695,7 +734,7 @@
     <section class="card">
       <h2 class="section-title">
         <span>Run History</span>
-        <span style="font-size:11px; color:var(--text-muted); font-family:Inter,sans-serif;" id="historyCountLabel">0 runs</span>
+        <span class="section-tag" id="historyCountLabel">0 runs</span>
       </h2>
 
       <div class="filter-row">
@@ -814,7 +853,7 @@
 
     function parseCompactTime(raw) {
       const digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return { valid: false, totalSeconds: 0, formatted: '--:--' };
+      if (!digits) return { valid: false, totalSeconds: 0, formatted: '' };
       const num = digits.padStart(3, '0');
       const secs = parseInt(num.slice(-2), 10);
       const minsRaw = num.slice(0, -2);
@@ -832,7 +871,7 @@
       }
 
       const totalSeconds = hours * 3600 + mins * 60 + secs;
-      if (totalSeconds <= 0) return { valid: false, totalSeconds: 0, formatted: '--:--' };
+      if (totalSeconds <= 0) return { valid: false, totalSeconds: 0, formatted: '' };
 
       const formatted = hours > 0
         ? `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
@@ -942,13 +981,10 @@
       document.getElementById('powerFormBadge').textContent = getFormName(current);
 
       const orb = document.getElementById('auraOrb');
-      const hero = document.getElementById('heroCard');
       if (current >= 1) {
         orb.classList.add('active');
-        hero.classList.add('ssj-active');
       } else {
         orb.classList.remove('active');
-        hero.classList.remove('ssj-active');
       }
 
       const goal = state.goal || 30;
@@ -994,18 +1030,18 @@
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Trend Chart">
           <defs>
             <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32"/>
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28"/>
               <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
             </linearGradient>
           </defs>
           <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
           <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
-          <text x="${padX}" y="${padY - 6}" fill="#94A3B8" font-size="10" font-weight="600">${topLabel}</text>
-          <text x="${padX}" y="${H - padY + 13}" fill="#94A3B8" font-size="10" font-weight="600">${botLabel}</text>
-          <text x="${W - padX}" y="${H - padY + 13}" fill="#94A3B8" font-size="10" text-anchor="end">Last ${sorted.length} runs</text>
+          <text x="${padX}" y="${padY - 6}" fill="#8E9BB5" font-size="10" font-weight="600">${topLabel}</text>
+          <text x="${padX}" y="${H - padY + 13}" fill="#8E9BB5" font-size="10" font-weight="600">${botLabel}</text>
+          <text x="${W - padX}" y="${H - padY + 13}" fill="#8E9BB5" font-size="10" text-anchor="end">Last ${sorted.length} runs</text>
           <path d="${areaPath}" fill="url(#areaGrad)"/>
           <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          ${points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#070B18" stroke="${strokeColor}" stroke-width="2"/>`).join('')}
+          ${points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#111930" stroke="${strokeColor}" stroke-width="2"/>`).join('')}
         </svg>
       `;
     }
@@ -1089,6 +1125,7 @@
     const yesterdayBtn = document.getElementById('yesterdayBtn');
     const logRunBtn = document.getElementById('logRunBtn');
     const pacePreview = document.getElementById('pacePreview');
+    const pacePreviewWrap = document.getElementById('pacePreviewWrap');
     const timeParsedHint = document.getElementById('timeParsedHint');
 
     dateInput.value = getLocalDateStr(0);
@@ -1098,18 +1135,20 @@
       const parsed = parseCompactTime(timeInput.value);
 
       if (timeInput.value.trim() === '') {
-        timeParsedHint.textContent = 'Type digits only (e.g. 4930 → 49:30)';
+        timeParsedHint.innerHTML = '&nbsp;';
       } else if (parsed.valid) {
-        timeParsedHint.textContent = `Parsed: ${parsed.formatted}`;
+        timeParsedHint.textContent = `= ${parsed.formatted}`;
       } else {
         timeParsedHint.textContent = parsed.formatted;
       }
 
       if (dist > 0 && parsed.valid) {
         pacePreview.textContent = formatPace(parsed.totalSeconds / dist);
+        pacePreviewWrap.classList.add('ready');
         logRunBtn.disabled = false;
       } else {
         pacePreview.textContent = '--:-- /mi';
+        pacePreviewWrap.classList.remove('ready');
         logRunBtn.disabled = true;
       }
     }
