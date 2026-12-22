@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#040711"/>
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE66D" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#FF6B00" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#040711" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF5C0"/>
+      <stop offset="45%" stop-color="#FFD60A"/>
+      <stop offset="80%" stop-color="#FF6B00"/>
+      <stop offset="100%" stop-color="#C92A2A"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="220" fill="url(#aura)"/>
+  <circle cx="256" cy="256" r="168" fill="url(#orb)" stroke="#FFF5C0" stroke-width="10"/>
+  <text x="256" y="318" text-anchor="middle" font-family="'Barlow Condensed', Arial, sans-serif" font-weight="900" font-size="220" fill="#040711">J</text>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "Josh's Runs • Power Level Tracker",
+  "short_name": "Josh's Runs",
+  "description": "Dragon Ball Z inspired running streak and pace tracker with offline support.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#040711",
+  "background_color": "#040711",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
